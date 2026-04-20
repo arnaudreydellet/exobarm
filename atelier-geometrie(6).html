@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier géométrie — BMA Armurerie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #12100e;
+    --bg-2: #1a1714;
+    --paper: #ede6d6;
+    --paper-2: #d9cfba;
+    --ink: #1a1714;
+    --ink-soft: #4a4138;
+    --brass: #b08a48;
+    --brass-bright: #d4a85c;
+    --steel: #6d6b68;
+    --rust: #8a3b1f;
+    --green: #3d5a3d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at top, rgba(176,138,72,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at bottom, rgba(61,90,61,0.05) 0%, transparent 60%);
+    color: var(--paper);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .masthead {
+    border-top: 2px solid var(--brass);
+    border-bottom: 1px solid var(--brass);
+    padding: 1.5rem 0;
+    margin-bottom: 2rem;
+    text-align: center;
+    position: relative;
+  }
+  .masthead::before, .masthead::after {
+    content: "◆";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--brass);
+    font-size: 0.7rem;
+  }
+  .masthead::before { top: -6px; background: var(--bg); padding: 0 8px; }
+  .masthead::after { bottom: -6px; background: var(--bg); padding: 0 8px; }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--brass-bright);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .masthead h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    letter-spacing: 0.02em;
+    color: var(--paper);
+  }
+  .masthead h1 em {
+    color: var(--brass-bright);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--steel);
+    margin-top: 0.3rem;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid rgba(176,138,72,0.3);
+  }
+  .tab {
+    flex: 1;
+    padding: 1rem 1.5rem;
+    background: transparent;
+    border: none;
+    color: var(--steel);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-bottom: 2px solid transparent;
+    position: relative;
+  }
+  .tab:hover { color: var(--paper); }
+  .tab.active {
+    color: var(--brass-bright);
+    border-bottom-color: var(--brass);
+  }
+  .tab-num {
+    font-size: 0.65rem;
+    opacity: 0.6;
+    margin-right: 0.5rem;
+  }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade 0.4s ease; }
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Input card */
+  .input-card {
+    background: var(--bg-2);
+    border: 1px solid rgba(176,138,72,0.25);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .input-card::before {
+    content: "";
+    position: absolute;
+    top: 8px; left: 8px; right: 8px; bottom: 8px;
+    border: 1px solid rgba(176,138,72,0.15);
+    pointer-events: none;
+  }
+  .input-card-inner { position: relative; z-index: 1; }
+
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--paper);
+    margin-bottom: 0.3rem;
+  }
+  .card-desc {
+    font-size: 0.85rem;
+    color: var(--steel);
+    margin-bottom: 1.5rem;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+  }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .input-row-3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  @media (max-width: 560px) {
+    .input-row { grid-template-columns: 1fr; }
+    .input-row-3 { grid-template-columns: 1fr; }
+  }
+
+  .field label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 0.5rem;
+  }
+  .field input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    background: var(--bg);
+    border: 1px solid rgba(176,138,72,0.3);
+    color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--brass-bright);
+  }
+  .field .hint {
+    font-size: 0.7rem;
+    color: var(--steel);
+    margin-top: 0.3rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.9rem 2rem;
+    background: var(--brass);
+    color: var(--bg);
+    border: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 700;
+  }
+  .btn:hover {
+    background: var(--brass-bright);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--brass);
+    border: 1px solid var(--brass);
+  }
+  .btn-ghost:hover {
+    background: var(--brass);
+    color: var(--bg);
+  }
+
+  /* Output (student) - parchemin */
+  .parchment {
+    background: var(--paper);
+    color: var(--ink);
+    padding: 2.5rem 2rem;
+    margin-top: 1.5rem;
+    position: relative;
+    background-image:
+      radial-gradient(ellipse at top left, rgba(176,138,72,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(138,59,31,0.08) 0%, transparent 50%);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .parchment::before {
+    content: "";
+    position: absolute;
+    top: 10px; left: 10px; right: 10px; bottom: 10px;
+    border: 1px double var(--ink-soft);
+    pointer-events: none;
+  }
+
+  .parchment-header {
+    text-align: center;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--ink-soft);
+    position: relative;
+    z-index: 1;
+  }
+  .parchment-header .eyebrow {
+    color: var(--rust);
+  }
+  .parchment-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .mission {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    padding: 1rem 1.2rem;
+    background: rgba(176,138,72,0.1);
+    border-left: 3px solid var(--rust);
+    margin-bottom: 2rem;
+    font-style: italic;
+    position: relative;
+    z-index: 1;
+  }
+
+  .question {
+    margin-bottom: 1.8rem;
+    position: relative;
+    z-index: 1;
+  }
+  .q-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--rust);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4rem;
+  }
+  .q-text {
+    font-size: 0.95rem;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .q-text strong {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(26,23,20,0.08);
+    padding: 1px 6px;
+    font-weight: 500;
+    font-size: 0.9em;
+  }
+  .q-formula {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    background: rgba(26,23,20,0.05);
+    padding: 0.4rem 0.7rem;
+    border-left: 2px solid var(--brass);
+  }
+
+  .footer-note {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ink-soft);
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Teacher output */
+  .teacher-output {
+    background: var(--bg-2);
+    border: 1px solid var(--brass);
+    padding: 2rem;
+    margin-top: 1.5rem;
+  }
+  .teacher-output h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--brass-bright);
+    margin-bottom: 0.3rem;
+  }
+  .teacher-output .card-desc {
+    margin-bottom: 1.5rem;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .result-cell {
+    background: var(--bg);
+    padding: 1rem 1.2rem;
+    border-left: 3px solid var(--brass);
+  }
+  .result-cell .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--steel);
+    margin-bottom: 0.3rem;
+  }
+  .result-cell .value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.3rem;
+    color: var(--brass-bright);
+    font-weight: 500;
+  }
+  .result-cell .value small {
+    font-size: 0.75rem;
+    color: var(--steel);
+    margin-left: 0.3rem;
+  }
+
+  .calc-trace {
+    background: var(--bg);
+    padding: 1.2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.8;
+    color: var(--paper-2);
+    border: 1px dashed rgba(176,138,72,0.3);
+  }
+  .calc-trace .step-num {
+    color: var(--brass);
+    font-weight: 700;
+    margin-right: 0.5rem;
+  }
+  .calc-trace .arrow {
+    color: var(--rust);
+    margin: 0 0.3rem;
+  }
+  .calc-trace .final {
+    color: var(--brass-bright);
+    font-weight: 700;
+  }
+
+  .tolerance-note {
+    margin-top: 1rem;
+    padding: 0.8rem 1rem;
+    background: rgba(61,90,61,0.15);
+    border-left: 3px solid var(--green);
+    font-size: 0.85rem;
+    color: var(--paper-2);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--steel);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+  }
+
+  .error {
+    color: var(--rust);
+    background: rgba(138,59,31,0.15);
+    border-left: 3px solid var(--rust);
+    padding: 0.8rem 1rem;
+    font-size: 0.85rem;
+    margin-top: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Print friendly */
+  @media print {
+    body { background: white; padding: 0; }
+    .tabs, .input-card, .masthead { display: none; }
+    .parchment { box-shadow: none; }
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  /* Password gate */
+  .password-gate {
+    background: var(--bg-2);
+    border: 1px solid rgba(176,138,72,0.25);
+    padding: 3rem 2rem;
+    text-align: center;
+    position: relative;
+  }
+  .password-gate::before {
+    content: "";
+    position: absolute;
+    top: 8px; left: 8px; right: 8px; bottom: 8px;
+    border: 1px solid rgba(176,138,72,0.15);
+    pointer-events: none;
+  }
+  .lock-icon {
+    font-size: 2rem;
+    color: var(--brass);
+    margin-bottom: 1rem;
+  }
+  .password-gate h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    color: var(--paper);
+    margin-bottom: 0.5rem;
+  }
+  .password-gate p {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--steel);
+    margin-bottom: 1.5rem;
+  }
+  .password-form {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    max-width: 320px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .password-form input {
+    flex: 1;
+    padding: 0.8rem 1rem;
+    background: var(--bg);
+    border: 1px solid rgba(176,138,72,0.3);
+    color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    text-align: center;
+    letter-spacing: 0.3em;
+  }
+  .password-form input:focus {
+    outline: none;
+    border-color: var(--brass-bright);
+  }
+
+  /* 3D cube viewer */
+  .cube-stage {
+    background: var(--bg);
+    border: 1px solid rgba(176,138,72,0.2);
+    height: 320px;
+    margin-top: 1rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    perspective: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cube-stage::before {
+    content: "CUBE 3D — rotation auto";
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--steel);
+    text-transform: uppercase;
+    z-index: 10;
+  }
+  .cube-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(rgba(176,138,72,0.04) 1px, transparent 1px) 0 0 / 40px 40px,
+      linear-gradient(90deg, rgba(176,138,72,0.04) 1px, transparent 1px) 0 0 / 40px 40px;
+    pointer-events: none;
+  }
+  .cube-scene {
+    transform-style: preserve-3d;
+    animation: spin 14s linear infinite;
+    position: relative;
+  }
+  @keyframes spin {
+    from { transform: rotateX(-22deg) rotateY(0deg); }
+    to   { transform: rotateX(-22deg) rotateY(360deg); }
+  }
+  .face {
+    position: absolute;
+    background: rgba(176,138,72,0.08);
+    border: 1px solid var(--brass);
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.4);
+  }
+  .face.top    { background: rgba(212,168,92,0.18); }
+  .face.bottom { background: rgba(138,59,31,0.18); }
+
+  .drill {
+    position: absolute;
+    background: linear-gradient(180deg, var(--rust) 0%, var(--brass) 50%, var(--rust) 100%);
+    transform-style: preserve-3d;
+    box-shadow: 0 0 8px rgba(212,168,92,0.5);
+    border-radius: 2px;
+  }
+
+  .dimension-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--brass-bright);
+    letter-spacing: 0.1em;
+    z-index: 10;
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  .simple-answer {
+    background: var(--bg-2);
+    border: 1px solid var(--brass);
+    padding: 2rem;
+    margin-top: 1.5rem;
+    text-align: center;
+  }
+  .simple-answer .lead {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--paper);
+    margin-bottom: 1.5rem;
+  }
+  .simple-answer .big-values {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    padding: 1rem 0;
+  }
+  .simple-answer .big-item {
+    text-align: center;
+  }
+  .simple-answer .big-item .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 0.4rem;
+  }
+  .simple-answer .big-item .value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--brass-bright);
+    line-height: 1;
+  }
+  .simple-answer .big-item .value small {
+    font-size: 1rem;
+    color: var(--steel);
+    margin-left: 0.2rem;
+    font-weight: 400;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="masthead">
+    <div class="eyebrow">BMA Armurerie · Atelier</div>
+    <h1>Géométrie <em>appliquée</em></h1>
+    <div class="subtitle">Du rectangle au carré — perçage oblique</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="eleve"><span class="tab-num">01</span>Énoncé élève</button>
+    <button class="tab" data-tab="prof"><span class="tab-num">02</span>Correction prof</button>
+  </nav>
+
+  <!-- ================= MODE ÉLÈVE ================= -->
+  <section class="panel active" id="panel-eleve">
+    <div class="input-card">
+      <div class="input-card-inner">
+        <h2 class="card-title">Tes dimensions de départ</h2>
+        <p class="card-desc">Mesure ta chute de bois au millimètre et saisis les dimensions ci-dessous.</p>
+
+        <div class="input-row input-row-3">
+          <div class="field">
+            <label for="e-L">Longueur L</label>
+            <input type="number" id="e-L" min="1" step="0.1" placeholder="ex. 120">
+            <div class="hint">en millimètres</div>
+          </div>
+          <div class="field">
+            <label for="e-l">Largeur ℓ</label>
+            <input type="number" id="e-l" min="1" step="0.1" placeholder="ex. 75">
+            <div class="hint">en millimètres</div>
+          </div>
+          <div class="field">
+            <label for="e-h">Hauteur h</label>
+            <input type="number" id="e-h" min="1" step="0.1" placeholder="ex. 40">
+            <div class="hint">épaisseur, en mm</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" onclick="genererEnonce()">Générer mon énoncé</button>
+          <button class="btn btn-ghost" onclick="window.print()">Imprimer</button>
+        </div>
+        <div id="e-error"></div>
+      </div>
+    </div>
+
+    <div id="e-output">
+      <div class="empty-state">— Entre tes dimensions pour recevoir ta mission —</div>
+    </div>
+  </section>
+
+  <!-- ================= MODE PROF ================= -->
+  <section class="panel" id="panel-prof">
+
+    <!-- Écran de mot de passe -->
+    <div class="password-gate" id="password-gate">
+      <div class="lock-icon">⚿</div>
+      <h2>Espace protégé</h2>
+      <p>Accès réservé au professeur.</p>
+      <div class="password-form">
+        <input type="password" id="pwd-input" placeholder="••••" maxlength="10" autocomplete="off" onkeypress="if(event.key==='Enter') verifierPassword()">
+        <button class="btn" onclick="verifierPassword()">Entrer</button>
+      </div>
+      <div id="pwd-error"></div>
+    </div>
+
+    <!-- Contenu protégé -->
+    <div id="prof-content" style="display:none;">
+      <div class="input-card">
+        <div class="input-card-inner">
+          <h2 class="card-title">Vérification d'une pièce</h2>
+          <p class="card-desc">Saisis les dimensions de départ de l'élève pour afficher les réponses attendues.</p>
+
+          <div class="input-row input-row-3">
+            <div class="field">
+              <label for="p-L">Longueur L</label>
+              <input type="number" id="p-L" min="1" step="0.1" placeholder="ex. 120">
+              <div class="hint">en millimètres</div>
+            </div>
+            <div class="field">
+              <label for="p-l">Largeur ℓ</label>
+              <input type="number" id="p-l" min="1" step="0.1" placeholder="ex. 75">
+              <div class="hint">en millimètres</div>
+            </div>
+            <div class="field">
+              <label for="p-h">Hauteur h</label>
+              <input type="number" id="p-h" min="1" step="0.1" placeholder="ex. 40">
+              <div class="hint">épaisseur, en mm</div>
+            </div>
+          </div>
+
+          <button class="btn" onclick="genererCorrection()">Afficher la correction</button>
+          <div id="p-error"></div>
+        </div>
+      </div>
+
+      <div id="p-output">
+        <div class="empty-state">— Entre les dimensions de départ de l'élève —</div>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+  // Navigation onglets
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // =========== MOT DE PASSE ===========
+  const MOT_DE_PASSE = "1998";
+
+  function verifierPassword() {
+    const input = document.getElementById('pwd-input');
+    const errDiv = document.getElementById('pwd-error');
+    errDiv.innerHTML = '';
+    if (input.value === MOT_DE_PASSE) {
+      document.getElementById('password-gate').style.display = 'none';
+      document.getElementById('prof-content').style.display = 'block';
+    } else {
+      errDiv.innerHTML = '<div class="error">⚠ Mot de passe incorrect.</div>';
+      input.value = '';
+      input.focus();
+    }
+  }
+
+  // =========== LOGIQUE MATHÉMATIQUE ===========
+  // Étape 1 : Volume V = L × ℓ × h
+  // Étape 2 : Aire de la face supérieure A = L × ℓ
+  // Étape 3 : Côté du carré c = √A (arrondi au mm)
+  // Étape 4 : Distance de sortie d = ℓ / 3 (arrondi au mm)
+  // Étape 5 : Angle α = arctan(d / h) — perçage oblique à travers l'épaisseur
+
+  function calculer(L, l, h) {
+    const volume = L * l * h;
+    const aire = L * l;
+    const aireCarre = aire / 2;                    // Le carré a la moitié de l'aire
+    const coteExact = Math.sqrt(aireCarre);
+    const cote = Math.round(coteExact);            // arrondi au mm
+    const dExact = l / 3;
+    const d = Math.round(dExact);                   // arrondi au mm
+    const angleRad = Math.atan(d / h);
+    const angleDeg = angleRad * 180 / Math.PI;
+    return { L, l, h, volume, aire, aireCarre, coteExact, cote, dExact, d, angleRad, angleDeg };
+  }
+
+  function validerInputs(L, l, h, errorId) {
+    const errDiv = document.getElementById(errorId);
+    errDiv.innerHTML = '';
+    if (isNaN(L) || isNaN(l) || isNaN(h) || L <= 0 || l <= 0 || h <= 0) {
+      errDiv.innerHTML = '<div class="error">⚠ Dimensions invalides. Saisis trois nombres positifs.</div>';
+      return false;
+    }
+    if (l > L) {
+      errDiv.innerHTML = '<div class="error">⚠ Par convention, la largeur ℓ doit être ≤ à la longueur L.</div>';
+      return false;
+    }
+    if (L > 2 * l) {
+      errDiv.innerHTML = '<div class="error">⚠ La longueur L ne doit pas dépasser le double de la largeur ℓ (sinon le carré n\'est pas taillable dans la chute).</div>';
+      return false;
+    }
+    return true;
+  }
+
+  // =========== MODE ÉLÈVE ===========
+  function genererEnonce() {
+    const L = parseFloat(document.getElementById('e-L').value);
+    const l = parseFloat(document.getElementById('e-l').value);
+    const h = parseFloat(document.getElementById('e-h').value);
+    if (!validerInputs(L, l, h, 'e-error')) return;
+
+    const r = calculer(L, l, h);
+    const out = document.getElementById('e-output');
+
+    out.innerHTML = `
+      <div class="parchment">
+        <div class="parchment-header">
+          <div class="eyebrow">Feuille de route · Chute n° ${genId(L,l,h)}</div>
+          <h2>Mission d'atelier</h2>
+        </div>
+
+        <div class="mission">
+          Tu disposes d'un pavé de bois rectangulaire de dimensions
+          <strong style="font-family:'JetBrains Mono',monospace;">L = ${formatNum(L)} mm</strong>,
+          <strong style="font-family:'JetBrains Mono',monospace;">ℓ = ${formatNum(l)} mm</strong>
+          et d'épaisseur
+          <strong style="font-family:'JetBrains Mono',monospace;">h = ${formatNum(h)} mm</strong>.
+          À partir de cette chute, tu dois produire une pièce carrée percée, selon le protocole ci-dessous. Tous les calculs se font sur brouillon. Les arrondis sont au millimètre et au degré.
+        </div>
+
+        <div class="question">
+          <div class="q-num">Question 1 — Volume</div>
+          <div class="q-text">
+            Calcule le volume de ta chute de bois en mm³.
+          </div>
+        </div>
+
+        <div class="question">
+          <div class="q-num">Question 2 — Aire de la face supérieure</div>
+          <div class="q-text">
+            Calcule l'aire de la face supérieure (vue de dessus) de ta chute.
+          </div>
+        </div>
+
+        <div class="question">
+          <div class="q-num">Question 3 — Mise en équation</div>
+          <div class="q-text">
+            Tu vas tailler dans ta chute un carré dont l'aire est <em>égale à la moitié</em> de l'aire que tu as calculée en question 2. L'épaisseur reste inchangée.
+            <br><br>
+            On appelle <strong>x</strong> le côté de ce carré, exprimé en millimètres.
+            <br><br>
+            <strong>a.</strong> Écris l'équation que vérifie <strong>x</strong>.
+            <br>
+            <strong>b.</strong> Résous cette équation et donne la valeur de <strong>x</strong>, arrondie au millimètre.
+          </div>
+        </div>
+
+        <div class="question">
+          <div class="q-num">Question 4 — Point de sortie du perçage</div>
+          <div class="q-text">
+            Le perçage partira d'un coin de la face supérieure du carré et traversera l'épaisseur du bois pour ressortir sur la face inférieure, décalé d'une distance <strong>d</strong> par rapport à la verticale. Cette distance vaut le tiers de la largeur d'origine. Calcule <strong>d</strong>, arrondie au millimètre.
+          </div>
+        </div>
+
+        <div class="question">
+          <div class="q-num">Question 5 — Angle de perçage</div>
+          <div class="q-text">
+            Vu de côté, le trajet du perçage dans le bois forme un triangle rectangle : un côté de l'angle droit est l'épaisseur <strong>h</strong> (verticale), l'autre est la distance <strong>d</strong> (horizontale). L'hypoténuse est le perçage lui-même.
+            <br><br>
+            Détermine la mesure de l'angle <strong>α</strong> que forme le perçage avec la verticale, arrondie au degré.
+          </div>
+        </div>
+
+        <div class="footer-note">
+          Remets ton brouillon au professeur avec la pièce réalisée.<br>
+          Ne te fie pas à ton voisin — ses dimensions ne sont pas les tiennes.
+        </div>
+      </div>
+    `;
+  }
+
+  // =========== MODE PROF ===========
+  function genererCorrection() {
+    const L = parseFloat(document.getElementById('p-L').value);
+    const l = parseFloat(document.getElementById('p-l').value);
+    const h = parseFloat(document.getElementById('p-h').value);
+    if (!validerInputs(L, l, h, 'p-error')) return;
+
+    const r = calculer(L, l, h);
+    const out = document.getElementById('p-output');
+
+    // Mise à l'échelle pour la scène 3D — on veut ~180px max pour le côté
+    const maxPx = 180;
+    const echelle = maxPx / Math.max(r.cote, r.h);
+    const sPx = r.cote * echelle;   // côté du carré en px
+    const hPx = r.h * echelle;       // hauteur en px
+    const dPx = r.d * echelle;       // distance de sortie en px
+    // Longueur du perçage oblique (hypoténuse)
+    const drillLen = Math.sqrt(hPx*hPx + dPx*dPx);
+    // Inclinaison du perçage par rapport à la verticale
+    const drillAngle = r.angleDeg;
+
+    out.innerHTML = `
+      <div class="simple-answer">
+        <div class="lead">Ton carré doit faire ${r.cote} × ${r.cote} mm, avec un perçage à ${Math.round(r.angleDeg)}°.</div>
+        <div class="big-values">
+          <div class="big-item">
+            <div class="label">Côté du carré</div>
+            <div class="value">${r.cote}<small>mm</small></div>
+          </div>
+          <div class="big-item">
+            <div class="label">Angle du perçage</div>
+            <div class="value">${Math.round(r.angleDeg)}<small>°</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cube-stage">
+        <div class="dimension-badge">
+          ${r.cote} × ${r.cote} × ${formatNum(r.h)} mm<br>
+          α = ${Math.round(r.angleDeg)}°
+        </div>
+        <div class="cube-scene" id="cube-scene">
+          ${construireCube(sPx, hPx, dPx, drillLen, drillAngle)}
+        </div>
+      </div>
+    `;
+  }
+
+  // Construction des faces du pavé + tige de perçage en CSS 3D
+  function construireCube(s, h, d, drillLen, drillAngle) {
+    // s = côté du carré (x et z), h = hauteur (y)
+    const half = s / 2;
+    const halfH = h / 2;
+
+    // 6 faces
+    const faces = `
+      <!-- top -->
+      <div class="face top" style="
+        width:${s}px; height:${s}px;
+        transform: rotateX(90deg) translateZ(${halfH}px) translate(-${half}px,-${half}px);">
+      </div>
+      <!-- bottom -->
+      <div class="face bottom" style="
+        width:${s}px; height:${s}px;
+        transform: rotateX(-90deg) translateZ(${halfH}px) translate(-${half}px,-${half}px);">
+      </div>
+      <!-- front -->
+      <div class="face" style="
+        width:${s}px; height:${h}px;
+        transform: translateZ(${half}px) translate(-${half}px,-${halfH}px);">
+      </div>
+      <!-- back -->
+      <div class="face" style="
+        width:${s}px; height:${h}px;
+        transform: rotateY(180deg) translateZ(${half}px) translate(-${half}px,-${halfH}px);">
+      </div>
+      <!-- left -->
+      <div class="face" style="
+        width:${s}px; height:${h}px;
+        transform: rotateY(-90deg) translateZ(${half}px) translate(-${half}px,-${halfH}px);">
+      </div>
+      <!-- right -->
+      <div class="face" style="
+        width:${s}px; height:${h}px;
+        transform: rotateY(90deg) translateZ(${half}px) translate(-${half}px,-${halfH}px);">
+      </div>
+    `;
+
+    // Le perçage : tige fine qui part d'un coin supérieur et descend obliquement
+    // On l'ancre au coin avant-gauche de la face supérieure et on la fait pointer vers le coin
+    // opposé en bas, décalé de d. On utilise un angle d'inclinaison = drillAngle par rapport à la verticale.
+    // Position : on la place au coin (−half, −halfH, +half) et on la "pousse" vers (−half+d, +halfH, +half−d)
+    // Pour simplifier visuellement : tige centrée sur le milieu du parcours, rotation.
+    const drill = `
+      <div class="drill" style="
+        width:4px;
+        height:${drillLen}px;
+        left:calc(50% - 2px);
+        top:calc(50% - ${drillLen/2}px);
+        transform: translate3d(${-half + d/2}px, 0, ${half - d/2}px) rotateZ(${drillAngle}deg);
+      "></div>
+    `;
+
+    return faces + drill;
+  }
+
+  // Helpers
+  function formatNum(n) {
+    return Number.isInteger(n) ? n.toString() : n.toFixed(1).replace(/\.0$/, '');
+  }
+  function genId(L, l, h) {
+    const hash = Math.abs(Math.round((L * 31 + l * 17 + h * 13) % 9999));
+    return hash.toString().padStart(4, '0');
+  }
+</script>
+
+</body>
+</html>
